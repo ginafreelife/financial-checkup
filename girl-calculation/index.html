@@ -1,0 +1,786 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>精緻人生試算器</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+
+<style>
+  :root {
+    --cream: #F6EBD4;
+    --cream-light: #FBF4E6;
+    --brown-ink: #403011;
+    --brown-deep: #2C1F0E;
+    --mustard: #E8AF3B;
+    --amber: #CC914D;
+    --olive: #626C3B;
+    --olive-light: #77824A;
+    --sand: #B9AE8E;
+    --danger: #c0432e;
+    --success: #4a7c3b;
+    --radius: 20px;
+    --radius-sm: 12px;
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--brown-ink);
+    font-family: 'Noto Sans TC', 'PingFang TC', sans-serif;
+    line-height: 1.7;
+    margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+  }
+
+  .wrap { max-width: 480px; margin: 0 auto; }
+
+  /* ── Hero (dark section) ── */
+  .hero {
+    background: var(--brown-deep);
+    color: var(--cream);
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: calc(env(safe-area-inset-top, 0px) + 2.5rem) max(24px, env(safe-area-inset-left, 0px)) 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    border: 2px solid rgba(232,175,59,0.12);
+    border-radius: 50%;
+  }
+
+  .hero-brand {
+    font-size: 0.72rem;
+    color: var(--mustard);
+    letter-spacing: 0.18em;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+
+  .hero h1 {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1.35;
+    margin: 0 0 0.5rem;
+    text-wrap: balance;
+  }
+
+  .highlight {
+    background: linear-gradient(transparent 58%, rgba(232,175,59,0.45) 58%);
+    padding: 0 3px;
+  }
+
+  .hero-dark .highlight {
+    background: linear-gradient(transparent 58%, rgba(232,175,59,0.35) 58%);
+  }
+
+  .hero p {
+    color: var(--sand);
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  /* ── Category tag ── */
+  .cat-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--olive-light);
+    margin-bottom: 0.4rem;
+  }
+  .cat-tag::after {
+    content: '';
+    flex: 1;
+    border-top: 1.5px dashed rgba(64,48,17,0.18);
+  }
+  .dark-section .cat-tag { color: var(--mustard); }
+  .dark-section .cat-tag::after { border-color: rgba(232,175,59,0.2); }
+
+  /* ── Section ── */
+  .section { padding: 1.5rem 0; }
+
+  .section-title {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    margin: 0 0 1rem;
+  }
+
+  /* ── Input rows ── */
+  .input-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(64,48,17,0.1);
+    gap: 0.75rem;
+  }
+  .input-row:last-child { border-bottom: none; }
+
+  .input-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .input-label small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--olive);
+    font-weight: 400;
+    margin-top: 0.1rem;
+  }
+
+  .input-wrap { position: relative; flex-shrink: 0; }
+  .input-wrap input {
+    width: 100px;
+    background: var(--cream-light);
+    border: 1.5px solid rgba(64,48,17,0.15);
+    border-radius: var(--radius-sm);
+    color: var(--brown-ink);
+    font-size: 0.95rem;
+    font-family: inherit;
+    padding: 0.5rem 0.6rem;
+    text-align: right;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-variant-numeric: tabular-nums;
+  }
+  .input-wrap input:focus {
+    outline: none;
+    border-color: var(--mustard);
+    box-shadow: 0 0 0 3px rgba(232,175,59,0.18);
+  }
+  .input-unit {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    color: var(--olive);
+    pointer-events: none;
+  }
+  .input-wrap.has-unit input { padding-right: 2rem; }
+
+  /* ── Retire age ── */
+  .retire-age-section { text-align: center; padding: 1rem 0; }
+  .retire-age-label { font-size: 0.875rem; color: var(--brown-ink); margin-bottom: 0.75rem; font-weight: 500; }
+  .retire-age-options { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .retire-age-btn {
+    background: transparent;
+    border: 1.5px solid rgba(64,48,17,0.2);
+    border-radius: 999px;
+    color: var(--brown-ink);
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .retire-age-btn:hover { border-color: var(--amber); color: var(--brown-deep); }
+  .retire-age-btn.active {
+    background: var(--brown-deep);
+    color: var(--cream);
+    border-color: var(--brown-deep);
+    font-weight: 700;
+  }
+
+  /* ── 九宮格 Reference Table (dark section) ── */
+  .cost-ref {
+    background: var(--brown-deep);
+    color: var(--cream);
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 2rem max(24px, env(safe-area-inset-left, 0px));
+    position: relative;
+    overflow: hidden;
+  }
+  .cost-ref::before {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -30px;
+    width: 100px; height: 100px;
+    border: 2px solid rgba(232,175,59,0.1);
+    transform: rotate(45deg);
+  }
+
+  .cost-ref .cat-tag { color: var(--mustard); }
+  .cost-ref .cat-tag::after { border-color: rgba(232,175,59,0.2); }
+
+  .cost-ref-title {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin: 0 0 0.3rem;
+  }
+
+  .cost-ref-sub {
+    font-size: 0.75rem;
+    color: var(--sand);
+    margin-bottom: 1.25rem;
+  }
+
+  .cost-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .cost-cell {
+    background: rgba(246,235,212,0.07);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    border: 1px solid rgba(246,235,212,0.08);
+  }
+
+  .cost-cell-icon {
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .cost-cell-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: var(--cream);
+  }
+
+  .cost-cell-range {
+    font-size: 0.6rem;
+    color: var(--sand);
+    line-height: 1.4;
+  }
+
+  .cost-cell-range strong {
+    color: var(--mustard);
+    font-weight: 700;
+    font-size: 0.65rem;
+  }
+
+  .cost-ref-note {
+    font-size: 0.65rem;
+    color: rgba(185,174,142,0.6);
+    margin-top: 1rem;
+    text-align: center;
+  }
+
+  /* ── Result Card ── */
+  .result-area { margin-top: 0.5rem; padding-bottom: 1rem; }
+
+  .result-card {
+    background: var(--cream-light);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem 2rem;
+    text-align: center;
+    border: 1.5px solid rgba(64,48,17,0.1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(64,48,17,0.06);
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--danger), var(--amber));
+  }
+  .result-card.good::before {
+    background: linear-gradient(90deg, var(--success), var(--amber));
+  }
+
+  .result-eyebrow {
+    font-size: 0.75rem;
+    color: var(--olive);
+    letter-spacing: 0.08em;
+    margin-bottom: 0;
+  }
+
+  .result-age {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 5.5rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 0;
+    color: var(--brown-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .result-age-hl {
+    display: inline;
+  }
+
+  .result-desc {
+    font-size: 0.9rem;
+    color: var(--olive);
+    margin-top: 0.75rem;
+    line-height: 1.7;
+  }
+  .result-desc strong { color: var(--brown-ink); font-weight: 700; }
+
+  /* Breakdown */
+  .breakdown { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--olive);
+    padding: 0.25rem 0;
+  }
+  .breakdown-row .val { color: var(--brown-ink); font-variant-numeric: tabular-nums; }
+  .breakdown-divider { border: none; border-top: 1.5px dashed rgba(64,48,17,0.15); margin: 0.3rem 0; }
+  .breakdown-row.total { color: var(--brown-ink); font-weight: 700; font-size: 0.85rem; }
+  .breakdown-row.total .val { color: var(--amber); }
+
+  /* Insight */
+  .insight-box {
+    margin-top: 1.25rem;
+    background: rgba(192,67,46,0.06);
+    border-left: 3px solid var(--mustard);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 1rem 1.25rem;
+    text-align: left;
+  }
+  .result-card.good .insight-box { background: rgba(74,124,59,0.06); }
+  .insight-box p { font-size: 0.82rem; color: var(--olive); margin: 0; line-height: 1.65; }
+  .insight-box p strong { color: var(--brown-ink); }
+
+  /* ── CTA (dark section) ── */
+  .cta-section {
+    background: var(--brown-deep);
+    color: var(--cream);
+    margin: 1.5rem calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0;
+    padding: 2rem max(24px, env(safe-area-inset-left, 0px));
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border: 2px solid rgba(232,175,59,0.1);
+    border-radius: 50%;
+  }
+
+  .cta-section h3 {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin: 0 0 0.5rem;
+    text-wrap: balance;
+  }
+  .cta-section p {
+    font-size: 0.8rem;
+    color: var(--sand);
+    margin: 0 0 1.25rem;
+    line-height: 1.6;
+  }
+
+  .cta-copy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 0.5rem;
+    background: var(--mustard);
+    color: var(--brown-deep);
+    border: none;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.7rem 1.6rem;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .cta-copy-btn:hover { transform: translateY(-1px); background: #d4a033; }
+
+  .cta-ig {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    background: rgba(246,235,212,0.1);
+    border: 1.5px solid rgba(232,175,59,0.3);
+    border-radius: 999px;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.85rem;
+    color: var(--cream);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .cta-ig:hover { background: rgba(246,235,212,0.15); border-color: var(--mustard); }
+  .cta-ig strong { color: var(--mustard); font-weight: 700; }
+
+  /* Footer */
+  .footer-note {
+    text-align: center;
+    font-size: 0.65rem;
+    color: var(--olive);
+    padding: 1.25rem max(24px, env(safe-area-inset-left, 0px));
+    background: var(--brown-deep);
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    line-height: 1.6;
+    border-top: 1px solid rgba(246,235,212,0.08);
+  }
+  .footer-note span { color: var(--sand); }
+
+  /* ── Transitions ── */
+  .result-area { opacity: 0; transform: translateY(12px); transition: opacity 0.4s, transform 0.4s; }
+  .result-area.show { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .result-area { transition: none; }
+  }
+</style>
+
+<!-- Hero -->
+<div class="hero hero-dark">
+  <div class="hero-brand">GINA ｜ 精緻人生試算</div>
+  <h1>你的錢<br>能讓你<span class="highlight">精緻</span>到幾歲</h1>
+  <p>輸入你的真實數字，算出答案</p>
+</div>
+
+<div class="wrap">
+
+<!-- 基本資訊 -->
+<div class="section">
+  <div class="cat-tag">基本資訊</div>
+  <div class="input-row">
+    <div class="input-label">目前年齡</div>
+    <div class="input-wrap has-unit">
+      <input type="number" id="age" value="30" min="20" max="60">
+      <span class="input-unit">歲</span>
+    </div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">每月收入<small>稅後實領</small></div>
+    <div class="input-wrap has-unit">
+      <input type="number" id="income" value="50000" step="1000">
+      <span class="input-unit">元</span>
+    </div>
+  </div>
+</div>
+
+<!-- 生活開銷 -->
+<div class="section">
+  <div class="cat-tag">每月生活開銷</div>
+  <div class="input-row">
+    <div class="input-label">房租 / 房貸</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="0" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">伙食費</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="8000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">交通費</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="2000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">保養 / 美容</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="3000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">治裝費</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="2000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">健身 / 運動</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="1500" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">學習 / 課程</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="2000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">社交 / 聚餐</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="2000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">保險費</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="2000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">旅遊基金<small>月均攤</small></div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="3000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">孝親費</div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="3000" step="500"><span class="input-unit">元</span></div>
+  </div>
+  <div class="input-row">
+    <div class="input-label">其他雜支<small>手機、訂閱、日用品</small></div>
+    <div class="input-wrap has-unit"><input type="number" class="expense" value="2000" step="500"><span class="input-unit">元</span></div>
+  </div>
+</div>
+
+<!-- 退休年齡 -->
+<div class="section">
+  <div class="retire-age-section">
+    <div class="retire-age-label">你想幾歲不再為錢工作？</div>
+    <div class="retire-age-options">
+      <button class="retire-age-btn" data-age="40">40 歲</button>
+      <button class="retire-age-btn" data-age="45">45 歲</button>
+      <button class="retire-age-btn active" data-age="50">50 歲</button>
+      <button class="retire-age-btn" data-age="55">55 歲</button>
+      <button class="retire-age-btn" data-age="60">60 歲</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- .wrap -->
+
+<!-- 九宮格：女生的精緻成本 (dark section) -->
+<div class="cost-ref dark-section">
+  <div style="max-width:480px;margin:0 auto;">
+    <div class="cat-tag">你可能忽略的隱形成本</div>
+    <div class="cost-ref-title">女生的<span class="highlight">精緻成本</span></div>
+    <div class="cost-ref-sub">這些花費加起來，可能比你想的多很多</div>
+    <div class="cost-grid">
+      <div class="cost-cell">
+        <div class="cost-cell-icon">🩸</div>
+        <div class="cost-cell-name">生理用品</div>
+        <div class="cost-cell-range"><strong>2,000~5,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">👗</div>
+        <div class="cost-cell-name">穿搭治裝</div>
+        <div class="cost-cell-range"><strong>12,000~36,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">💅</div>
+        <div class="cost-cell-name">美甲美睫</div>
+        <div class="cost-cell-range"><strong>10,000~30,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">💇‍♀️</div>
+        <div class="cost-cell-name">美髮造型</div>
+        <div class="cost-cell-range"><strong>6,000~18,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">🧖‍♀️</div>
+        <div class="cost-cell-name">做臉保養</div>
+        <div class="cost-cell-range"><strong>12,000~36,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">🧘‍♀️</div>
+        <div class="cost-cell-name">瑜伽運動</div>
+        <div class="cost-cell-range"><strong>12,000~30,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">✨</div>
+        <div class="cost-cell-name">保養品</div>
+        <div class="cost-cell-range"><strong>6,000~24,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">💄</div>
+        <div class="cost-cell-name">化妝品</div>
+        <div class="cost-cell-range"><strong>6,000~18,000</strong><br>元/年</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-cell-icon">💉</div>
+        <div class="cost-cell-name">醫美</div>
+        <div class="cost-cell-range"><strong>20,000~100,000</strong><br>元/年</div>
+      </div>
+    </div>
+    <div class="cost-ref-note">以上為台灣雙北地區常見消費區間，實際因人而異</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- Result -->
+<div class="result-area" id="resultArea">
+  <div class="result-card" id="resultCard">
+    <div class="result-eyebrow">以目前的存錢速度，你的錢能讓你活到</div>
+    <div class="result-age"><span id="resultAge">--</span><span style="font-size:2rem"> 歲</span></div>
+    <div class="result-desc" id="resultDesc"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="insight-box">
+      <p id="insightText"></p>
+    </div>
+  </div>
+</div>
+
+</div><!-- .wrap -->
+
+<!-- CTA (dark section) -->
+<div class="cta-section">
+  <div style="max-width:480px;margin:0 auto;">
+    <h3>想知道怎麼重新配置<br>讓你真正活得<span class="highlight">精緻</span>？</h3>
+    <p>Gina 用工程師的邏輯 × 走過金錢焦慮的經驗<br>陪你畫出一張屬於你的財務地圖</p>
+    <button class="cta-copy-btn" id="copyBtn">複製我的試算結果</button>
+    <a class="cta-ig" href="https://ig.me/m/gina.freelife" target="_blank" rel="noopener">複製後私訊 <strong>@gina.freelife</strong> 聊聊</a>
+  </div>
+</div>
+
+<div class="footer-note">
+  <span>本網站內容僅供教育與參考，不構成任何投資建議</span><br>
+  此試算僅為簡化模型，未計入通膨、投資報酬、醫療支出等變數
+</div>
+
+<script>
+(function() {
+  const retireAgeBtns = document.querySelectorAll('.retire-age-btn');
+  let selectedRetireAge = 50;
+
+  retireAgeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      retireAgeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedRetireAge = parseInt(btn.dataset.age);
+      calculate();
+    });
+  });
+
+  const expenseLabels = [
+    '房租/房貸','伙食費','交通費','保養/美容','治裝費',
+    '健身/運動','學習/課程','社交/聚餐','保險費','旅遊基金',
+    '孝親費','其他雜支'
+  ];
+
+  function calculate() {
+    const age = parseInt(document.getElementById('age').value) || 30;
+    const income = parseInt(document.getElementById('income').value) || 0;
+    const expenseInputs = document.querySelectorAll('.expense');
+    let totalExpense = 0;
+    const expenseValues = [];
+
+    expenseInputs.forEach((input, i) => {
+      const val = parseInt(input.value) || 0;
+      totalExpense += val;
+      if (val > 0) expenseValues.push({ label: expenseLabels[i], val });
+    });
+
+    const monthlySavings = income - totalExpense;
+    const yearsToRetire = Math.max(0, selectedRetireAge - age);
+    const totalSavedAtRetire = monthlySavings * 12 * yearsToRetire;
+
+    let moneyLastsYears = 0;
+    let runOutAge = selectedRetireAge;
+
+    if (totalExpense <= 0) {
+      runOutAge = 999;
+    } else if (monthlySavings <= 0) {
+      runOutAge = age;
+    } else {
+      moneyLastsYears = totalSavedAtRetire / (totalExpense * 12);
+      runOutAge = Math.floor(selectedRetireAge + moneyLastsYears);
+    }
+
+    const resultAgeEl = document.getElementById('resultAge');
+    const resultDescEl = document.getElementById('resultDesc');
+    const insightEl = document.getElementById('insightText');
+    const breakdownEl = document.getElementById('breakdown');
+    const resultCard = document.getElementById('resultCard');
+    const resultArea = document.getElementById('resultArea');
+
+    const isScary = runOutAge < 80;
+    resultCard.className = isScary ? 'result-card' : 'result-card good';
+
+    if (monthlySavings <= 0) {
+      resultAgeEl.textContent = age;
+      resultDescEl.innerHTML = '你目前的收入<strong>不夠覆蓋支出</strong><br>連存錢都還沒開始';
+      insightEl.innerHTML = '<strong>你現在每個月都在透支。</strong>不是存不夠的問題，是連開始都沒有。在想退休之前，先讓自己的現金流轉正。';
+    } else if (runOutAge > 120) {
+      resultAgeEl.textContent = '120+';
+      resultDescEl.innerHTML = '如果 <strong>' + selectedRetireAge + ' 歲退休</strong>，以你目前的儲蓄速度<br>理論上錢夠用很久';
+      insightEl.innerHTML = '<strong>數字看起來不錯。</strong>但這還沒算通膨、醫療、突發狀況。而且你確定，現在的生活品質是你想要的嗎？真正的自由不只是數字夠大，而是每一筆錢都在為你想要的人生工作。';
+    } else {
+      resultAgeEl.textContent = runOutAge;
+      const avgLife = 84;
+      if (runOutAge < avgLife) {
+        const gap = avgLife - runOutAge;
+        resultDescEl.innerHTML = '如果 <strong>' + selectedRetireAge + ' 歲退休</strong>，你的錢只能撐到 <strong>' + runOutAge + ' 歲</strong><br>距離台灣女性平均壽命 ' + avgLife + ' 歲，還差 <strong>' + gap + ' 年</strong>的生活費';
+      } else {
+        resultDescEl.innerHTML = '如果 <strong>' + selectedRetireAge + ' 歲退休</strong>，你的錢大約能撐到 <strong>' + runOutAge + ' 歲</strong>';
+      }
+
+      if (runOutAge < 65) {
+        insightEl.innerHTML = '<strong>這個數字代表，你可能在最需要安穩的年紀，反而沒有錢。</strong>不是你不夠努力，而是光靠存錢，速度永遠追不上你想要的生活。你需要的不是更拼命，而是一張讓每筆錢都有方向的財務地圖。';
+      } else if (runOutAge < 80) {
+        insightEl.innerHTML = '<strong>看起來勉強夠，但這中間不能生病、不能有意外、不能多花一毛錢。</strong>這真的是你想要的「自由」嗎？真正的安心，不是剛好夠用，而是即使遇到變數，你也不怕。';
+      } else {
+        insightEl.innerHTML = '<strong>數字還可以，但還沒算進通膨和醫療。</strong>20 年後的物價不會是今天這個樣子。現在看起來夠用的錢，到時候可能只剩一半的購買力。提早做好配置，才是真正的安心。';
+      }
+    }
+
+    // Breakdown
+    let html = '';
+    expenseValues.forEach(e => {
+      html += '<div class="breakdown-row"><span>' + e.label + '</span><span class="val">$' + e.val.toLocaleString() + '</span></div>';
+    });
+    html += '<hr class="breakdown-divider">';
+    html += '<div class="breakdown-row total"><span>每月總支出</span><span class="val">$' + totalExpense.toLocaleString() + '</span></div>';
+    html += '<div class="breakdown-row total"><span>每月能存下</span><span class="val">$' + monthlySavings.toLocaleString() + '</span></div>';
+    html += '<div class="breakdown-row"><span>到 ' + selectedRetireAge + ' 歲預估總儲蓄</span><span class="val">$' + totalSavedAtRetire.toLocaleString() + '</span></div>';
+    breakdownEl.innerHTML = html;
+
+    // Show result
+    if (!resultArea.classList.contains('show')) {
+      resultArea.classList.add('show');
+    }
+  }
+
+  // Auto-calculate on any input change
+  document.querySelectorAll('input[type="number"]').forEach(input => {
+    input.addEventListener('input', calculate);
+  });
+
+  // Calculate on page load
+  calculate();
+
+  // Copy result
+  document.getElementById('copyBtn').addEventListener('click', function() {
+    const age = document.getElementById('age').value;
+    const income = document.getElementById('income').value;
+    const expenseInputs = document.querySelectorAll('.expense');
+    let totalExpense = 0;
+    expenseInputs.forEach(input => { totalExpense += (parseInt(input.value) || 0); });
+    const savings = (parseInt(income) || 0) - totalExpense;
+    const resultAge = document.getElementById('resultAge').textContent;
+
+    const text = '【我的精緻人生試算結果】\n' +
+      '年齡：' + age + ' 歲\n' +
+      '月收入：$' + parseInt(income).toLocaleString() + '\n' +
+      '月支出：$' + totalExpense.toLocaleString() + '\n' +
+      '月存款：$' + savings.toLocaleString() + '\n' +
+      '目標退休：' + selectedRetireAge + ' 歲\n' +
+      '我的錢能撐到：' + resultAge + ' 歲\n\n' +
+      '我想了解更完整的資產配置規劃';
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ 已複製';
+      setTimeout(() => { btn.textContent = '複製我的試算結果'; }, 2000);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ 已複製';
+      setTimeout(() => { btn.textContent = '複製我的試算結果'; }, 2000);
+    });
+  });
+})();
+</script>
+</body></html>
